@@ -1,7 +1,7 @@
 <!doctype html><html lang=pt-BR><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name=theme-color content="#0F0D13"><meta name=robots content="noindex,nofollow">
-<title>Painel das IAs</title>
+<title>Mimamori</title>
 <link rel=manifest href="manifest.webmanifest" crossorigin=use-credentials><link rel=icon href="app/icone.svg" type="image/svg+xml">
 <link rel=apple-touch-icon href="apple-touch-icon.png"><meta name=apple-mobile-web-app-capable content=yes>
 <meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-status-bar-style content=black-translucent>
@@ -350,7 +350,7 @@ details.hist li.falhou{color:var(--pede)}
 </defs></svg>
 <div id=app>
  <aside id=lista>
-  <header class=topo><div class=selo>見</div><div><b>Painel das IAs</b><small id=atual>carregando…</small></div>
+  <header class=topo><div class=selo>見</div><div><b>Mimamori</b><small id=atual>carregando…</small></div>
    <button class=redondo id=btAv style="margin-left:auto" aria-label="Avisos no celular" title="Avisos no celular"><svg class=ic viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><i class=ponto hidden></i></button>
    <button class=redondo id=btLim aria-label="Limites e gasto" title="Limites e gasto"><svg class=ic viewBox="0 0 24 24"><path d="M3.3 19a10 10 0 1 1 17.4 0"/><path d="m12 14 4-4"/></svg></button>
    <button class=redondo id=btMenu aria-label="Mais" title="Mais"><svg class=ic viewBox="0 0 24 24"><circle cx=5 cy=12 r=1.3 /><circle cx=12 cy=12 r=1.3 /><circle cx=19 cy=12 r=1.3 /></svg></button></header>
@@ -772,7 +772,7 @@ async function trocarEffort(k){
  if(await post({sessao:s.sessao,acao:"effort",nivel:k})){toast("Effort "+k+" só nesta sessão");s.effort=k;kHeroi="";heroi(s);compor(s);setTimeout(()=>carregarChat(false),800)}}
 /* ---------- equipe, histórico e contador ---------- */
 function contador(){const n=dados.filter(s=>s.ia==="Claude"&&s.estado==="pede você").length;
- document.title=(n?`(${n}) `:"")+"Painel das IAs";
+ document.title=(n?`(${n}) `:"")+"Mimamori";
  try{if(navigator.setAppBadge){n?navigator.setAppBadge(n).catch(()=>{}):navigator.clearAppBadge().catch(()=>{})}}catch(e){}}
 const EQUIPE=(PERFIL.equipe||[]).filter(e=>PETS[e[0]]);
 /* Alma = o jeito (regras de conduta); Memória = o que lembra. Lidos de api/memorias (só as descrições). */

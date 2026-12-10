@@ -1,4 +1,7 @@
-# Painel das IAs
+# Mimamori 見守り
+
+*Mimamori* é "cuidar olhando de perto", em japonês: um painel para acompanhar as suas IAs.
+
 
 Um lugar só para ver e responder todas as sessões do Claude Code (e do Codex e do Gemini) que rodam no seu tmux,
 do computador ou do celular. Cada conta ganha um mascote. A página vira app (PWA) e manda aviso quando uma IA

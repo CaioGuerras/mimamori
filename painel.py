@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Painel das IAs: uma página com as sessões de IA (Claude Code, Codex, Gemini) que rodam no tmux do servidor.
+"""Mimamori: uma página com as sessões de IA (Claude Code, Codex, Gemini) que rodam no tmux do servidor.
 
 O estado vem do registro do próprio Claude Code (~/.claude*/sessions/<pid>.json: ocupada, parada,
 esperando licença, ligada ao app ou não); a conversa vem do transcrito; a tela do tmux fica como detalhe.

@@ -193,8 +193,8 @@ def opcoes_cadastro(tk):
         with _TRAVA:
             _gravar(d)
     return {"publicKey": {
-        "challenge": _desafio("webauthn.create", _h(tk)), "rp": {"id": RPID, "name": "Painel das IAs"},
-        "user": {"id": d["usuario"], "name": "painel", "displayName": "Painel das IAs"},
+        "challenge": _desafio("webauthn.create", _h(tk)), "rp": {"id": RPID, "name": "Mimamori"},
+        "user": {"id": d["usuario"], "name": "painel", "displayName": "Mimamori"},
         "pubKeyCredParams": [{"type": "public-key", "alg": a} for a in (-7, -8, -257)],
         "authenticatorSelection": {"residentKey": "required", "requireResidentKey": True, "userVerification": "required"},
         "excludeCredentials": [{"type": "public-key", "id": c["id"]} for c in d["chaves"]],

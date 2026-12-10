@@ -1,4 +1,4 @@
-"""Vigia do Painel das IAs: limites das contas, gasto e o modo ausente.
+"""Vigia do Mimamori: limites das contas, gasto e o modo ausente.
 
 - Limites: uma sessão tmux escondida "medidor-<conta>" por conta, com o Claude parado. A cada 10 min o vigia
   manda /usage, lê a tela (janela de 5 h e semana) e fecha com Escape. Ler o /usage não gasta.

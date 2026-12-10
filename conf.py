@@ -1,4 +1,4 @@
-"""Configuração do Painel das IAs: tudo que é seu (contas, endereço, nomes) fica no config.json, não no código.
+"""Configuração do Mimamori: tudo que é seu (contas, endereço, nomes) fica no config.json, não no código.
 
 Sem config.json, vale o config.exemplo.json. PAINEL_CONFIG aponta outro arquivo (os testes usam testes/config.teste.json).
 Variáveis PAINEL_* ainda vencem o arquivo.

@@ -1,6 +1,6 @@
 // Service worker mínimo: deixa o painel instalável e mostra um aviso quando a rede cai.
 // Nada da API fica guardado (os dados mudam a cada segundo).
-const CACHE = "painel-v2";
+const CACHE = "mimamori-v1";
 const OFFLINE = `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <body style="margin:0;height:100vh;display:grid;place-items:center;background:#0F0D13;color:#ECE8F2;font:16px system-ui;text-align:center">
 <div><img src="app/icone-192.png" width=96 alt=""><p>Sem conexão com o painel.</p><p style="color:#A39DB0">Tenta de novo em instantes.</p>
@@ -22,7 +22,7 @@ self.addEventListener("push", e => {
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = {corpo: e.data ? e.data.text() : ""}; }
   // A página aberta se atualiza na hora (e o teste confere que o aviso foi decifrado).
   self.clients.matchAll({type: "window"}).then(cs => cs.forEach(c => c.postMessage({tipo: "aviso", tag: d.tag || ""})));
-  e.waitUntil(self.registration.showNotification(d.titulo || "Painel das IAs", {
+  e.waitUntil(self.registration.showNotification(d.titulo || "Mimamori", {
     body: d.corpo || "", icon: "app/icone-192.png", badge: "app/selo-96.png", tag: d.tag || "painel",
     renotify: true, data: {url: d.url || "./"}, lang: "pt-BR",
   }));

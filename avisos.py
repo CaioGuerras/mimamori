@@ -1,4 +1,4 @@
-"""Avisos no aparelho (Web Push) do Painel das IAs. Sem serviço pago nem conta de terceiros.
+"""Avisos no aparelho (Web Push) do Mimamori. Sem serviço pago nem conta de terceiros.
 
 Sem biblioteca de fora: VAPID (RFC 8292) e cifra aes128gcm (RFC 8291) com a `cryptography`.
 - Chave VAPID: criada pelo próprio painel em run/vapid.pem (0600; "vapid" no config.json ou PAINEL_VAPID trocam o caminho).
@@ -232,7 +232,7 @@ def http(corpo):
             _gravar(lista)
             return 200, {"ok": True, "prefs": x["prefs"]}
     if op == "teste":
-        st = postar(x, {"titulo": "Painel das IAs", "corpo": "Aviso de teste: está funcionando.", "url": "./",
+        st = postar(x, {"titulo": "Mimamori", "corpo": "Aviso de teste: está funcionando.", "url": "./",
                         "tag": "teste"}, urgencia="high", ttl=300)
         _reg("aviso-teste", "-", 200 <= st < 300)
         return (200, {"ok": True}) if 200 <= st < 300 else (502, {"erro": f"o serviço de push respondeu {st or 'sem rede'}"})

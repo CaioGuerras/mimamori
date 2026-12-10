@@ -1,5 +1,5 @@
 #!/bin/bash
-# Painel das IAs: servidor nos sockets privados de run/ e, se você quiser abrir fora de casa, um túnel reverso até
+# Mimamori: servidor nos sockets privados de run/ e, se você quiser abrir fora de casa, um túnel reverso até
 # um servidor seu com nginx (ver README, "Acesso de fora").
 #   run/painel.sock = uso local, sem login (só o seu usuário lê a pasta run/).
 #   run/site.sock   = o que o túnel publica; tudo ali exige login (passkey ou a ponte de senha do nginx).
