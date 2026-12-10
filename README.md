@@ -255,7 +255,7 @@ sessão descartável). Nunca teste ações numa sessão de verdade. As imagens d
 - Os medidores (`medidor-<conta>`) são sessões ocultas do Claude, paradas, que recebem `/usage` a cada 10 min.
 
 ## Contribuir
-Ideias e correções são bem-vindas. Leia o [CONTRIBUTING.md](CONTRIBUTING.md) antes de abrir um PR.
+Ideias e correções são bem-vindas. Leia o [CONTRIBUTING.md](CONTRIBUTING.md) antes de abrir um PR e siga o [código de conduta](CODE_OF_CONDUCT.md).
 
 ## Licença
 [MIT](LICENSE). Pode usar, mudar e vender, inclusive em empresa, desde que mantenha o aviso de licença.

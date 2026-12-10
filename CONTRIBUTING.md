@@ -6,6 +6,7 @@ Obrigado pelo interesse! Ideias, correções e traduções são bem-vindas.
 
 - Para algo grande, abra uma issue de **Ideia** primeiro e combine o caminho.
 - Falha de segurança vai pelo aviso privado (veja o [SECURITY.md](SECURITY.md)), não por issue.
+- Vale o [código de conduta](CODE_OF_CONDUCT.md): respeito e boa-fé.
 
 ## Rodar e testar
 

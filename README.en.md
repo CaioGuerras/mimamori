@@ -262,7 +262,7 @@ throwaway session). Never test actions on a real session. The images on this pag
 - The meters (`medidor-<account>`) are hidden Claude sessions, idle, that receive `/usage` every 10 min.
 
 ## Contributing
-Ideas and fixes are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a PR.
+Ideas and fixes are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a PR, and follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 [MIT](LICENSE). You may use, change and sell it, including at a company, as long as you keep the license notice.
