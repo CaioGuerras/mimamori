@@ -99,7 +99,7 @@ You need Python 3.10 or newer. First, see the dashboard working with made-up dat
 Claude Code, does not read your files and does not send notifications:
 
 ```bash
-git clone <this repository's address> mimamori && cd mimamori
+git clone https://github.com/CaioGuerras/mimamori.git mimamori && cd mimamori
 python3 -m pip install cryptography
 PAINEL_DEMO=1 python3 painel.py
 # open http://127.0.0.1:18095

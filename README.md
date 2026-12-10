@@ -93,7 +93,7 @@ Precisa de Python 3.10 ou mais novo. Primeiro, veja o painel funcionando com dad
 não precisa de tmux nem de Claude Code, não lê os seus arquivos e não manda aviso:
 
 ```bash
-git clone <endereço deste repositório> mimamori && cd mimamori
+git clone https://github.com/CaioGuerras/mimamori.git mimamori && cd mimamori
 python3 -m pip install cryptography
 PAINEL_DEMO=1 python3 painel.py
 # abra http://127.0.0.1:18095
