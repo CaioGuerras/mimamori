@@ -1,0 +1,32 @@
+name: Algo deu errado
+description: Conte um problema do painel.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado! Antes de enviar, tire da tela e dos registros qualquer nome de sessão, endereço, IP, e-mail,
+        token ou chave. Falha de segurança não vem aqui: veja o SECURITY.md.
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: O que aconteceu
+      description: O que você fez, o que esperava e o que viu.
+    validations:
+      required: true
+  - type: textarea
+    id: repetir
+    attributes:
+      label: Como repetir
+      description: Os passos. Se der para repetir no modo demonstração (PAINEL_DEMO=1), diga.
+  - type: input
+    id: ambiente
+    attributes:
+      label: Ambiente
+      description: Sistema, versão do Python, navegador ou celular.
+      placeholder: Ubuntu 24.04, Python 3.12, Firefox no Android
+  - type: textarea
+    id: registro
+    attributes:
+      label: Registro ou erro (sem segredos)
+      render: text

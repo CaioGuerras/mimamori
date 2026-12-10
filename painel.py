@@ -9,15 +9,17 @@ Só para sessões do Claude no registro; POST só com o cabeçalho X-Painel e a 
 O log de ações guarda ação, sessão e hora, nunca o conteúdo. Todo texto que sai passa por máscara.
 Uso: python3 painel.py [--json | --socket]   (--socket = socket Unix privado em run/; sem nada = 127.0.0.1:18095)
 Teste: PAINEL_SOCK=<socket> PAINEL_SO=<sessão> limita as ações a uma sessão descartável.
+Demonstração: PAINEL_DEMO=1 mostra dados fictícios (demo/dados.json), sem tmux, sem IA e sem gravar nada (demo.py).
 """
 import glob, hashlib, html, json, os, re, shlex, socketserver, subprocess, sys, threading, time, unicodedata
-import avisos, conf, entrada, vigia
+import avisos, conf, demo, entrada, vigia
 from datetime import datetime, timedelta
 from urllib.parse import unquote, urlsplit, parse_qs
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from zoneinfo import ZoneInfo
 
-PORTA = 18095
+PORTA = int(os.environ.get("PAINEL_PORTA") or 18095)
+DEMO = conf.DEMO  # PAINEL_DEMO=1: tudo vem de demo.py; nenhuma ação chega ao tmux
 FUSO = ZoneInfo(conf.FUSO)
 CONTAS = conf.CONTAS
 OCULTAS = {"painel"}  # o próprio painel não aparece
@@ -673,6 +675,8 @@ _LISTA, _LISTA_TRAVA = {"t": 0.0, "v": None}, threading.Lock()
 
 def sessoes():
     """Lista guardada 1,5 s e montada por um pedido só: celular, PC e app abertos juntos enchiam a fila do socket."""
+    if DEMO:
+        return demo.sessoes()  # já está em memória; o resultado de uma ação aparece na hora
     with _LISTA_TRAVA:
         if _LISTA["v"] is None or time.time() - _LISTA["t"] > 1.5:
             _LISTA["v"], _LISTA["t"] = sessoes_(), time.time()
@@ -903,6 +907,8 @@ def acao_codex(nome, tipo, corpo):
 
 def acao(corpo):
     """Executa uma ação numa sessão do Claude. Devolve (código, resposta)."""
+    if DEMO:
+        return demo.acao(corpo)
     nome, tipo = str(corpo.get("sessao", "")), str(corpo.get("acao", ""))
     if tipo == "gemea":
         return acao_gemea(corpo)
@@ -1012,6 +1018,8 @@ def salvar_anexo(rfile, tamanho, nome):
 
 def detalhe(nome):
     """Uma sessão aberta: dados da lista, conversa e tela. Só nomes que o próprio tmux listou."""
+    if DEMO:
+        return demo.detalhe(nome)
     s = next((x for x in sessoes() if x["sessao"] == nome), None)
     if not s:
         return None
@@ -1038,7 +1046,7 @@ class H(BaseHTTPRequestHandler):
     def portao(self, p, metodo):
         """Socket do site: só passa quem tem cookie válido, menos a página de entrada e os arquivos do app."""
         self.login, self.extra = None, ()
-        if not self.site:
+        if not self.site or DEMO:  # o modo demo não tem login: só mostra dados fictícios
             return True
         self.login = entrada.sessao(self.headers.get("Cookie"))
         if self.login:
@@ -1065,6 +1073,8 @@ class H(BaseHTTPRequestHandler):
         p, tipo, cod = unquote(self.path.split("?")[0]), "application/json", 200
         if not self.portao(p, "GET"):
             return
+        if DEMO and (r := self.demo_get(p)):
+            return self.responder(*r)
         if p.endswith("/entrar/senha"):
             # Ponte do nginx: esta rota fica atrás do basic auth, e só nela o nginx manda X-Agentes-Senha: ok.
             if self.site and self.headers.get("X-Agentes-Senha") == "ok":
@@ -1108,6 +1118,45 @@ class H(BaseHTTPRequestHandler):
             corpo, tipo = open(PAGINA_ARQ, encoding="utf-8").read().replace("/*PERFIL*/", conf.perfil_js(), 1), "text/html; charset=utf-8"
         self.responder(cod, corpo, tipo)
 
+    def demo_get(self, p):
+        """Modo demonstração: rotas que leriam contas, logs ou chaves respondem com os dados fictícios."""
+        js = lambda x: (200, json.dumps(x, ensure_ascii=False))
+        if p.endswith("/entrar"):  # a tela de entrada, só para ver (e fotografar) no modo demo
+            return 200, open(ENTRAR_ARQ, encoding="utf-8").read(), "text/html; charset=utf-8"
+        if p.endswith("/entrar/senha") or ("/api/s/" in p and "/arq/" in p):
+            return 404, '{"erro":"não existe no modo demonstração"}'
+        rotas = {"/api/entrar/opcoes": demo.opcoes_entrada, "/api/conta": demo.conta, "/api/limites": demo.limites,
+                 "/api/historico": demo.historico, "/api/skills": lambda: demo._estado()["dados"].get("skills", []),
+                 "/api/memorias": demo.memorias,
+                 "/api/push/chave": lambda: {"chave": demo.chave_publica(), "tipos": demo.TIPOS}}
+        f = next((f for k, f in rotas.items() if p.endswith(k)), None)
+        return js(f()) if f else None
+
+    def demo_post(self, p, tam):
+        """Modo demonstração: lê o pedido e responde sem gravar nada (nem anexo, nem login, nem inscrição)."""
+        if not 0 < tam <= MAX_ANEXO:
+            return 400, '{"erro":"pedido inválido"}'
+        if p.endswith("/api/anexo"):
+            falta = tam
+            while falta and (b := self.rfile.read(min(falta, 1 << 20))):  # joga fora: no demo nada vai para o disco
+                falta -= len(b)
+            nome = re.sub(r"[^A-Za-z0-9._-]+", "_", os.path.basename(parse_qs(urlsplit(self.path).query).get("nome", ["arquivo"])[0]))
+            return 200, json.dumps({"caminho": "/home/voce/anexos/demo-" + (nome[-80:] or "arquivo")})
+        try:
+            corpo = json.loads(self.rfile.read(tam))
+            assert isinstance(corpo, dict)
+        except (ValueError, AssertionError):
+            return 400, '{"erro":"pedido inválido"}'
+        if p.endswith("/api/entrar") or p.endswith("/api/conta"):
+            cod, r = 200, {"ok": True, "demo": True}
+        elif p.endswith("/api/push"):
+            cod, r = demo.push(corpo)
+        elif p.endswith("/api/acao"):
+            cod, r = demo.acao(corpo)
+        else:
+            cod, r = 400, {"erro": "pedido inválido"}
+        return cod, json.dumps(r, ensure_ascii=False)
+
     def responder(self, cod, corpo, tipo="application/json"):
         self.send_response(cod)
         for k, v in self.extra:
@@ -1121,7 +1170,8 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         # Contra CSRF: o login básico vai sozinho em qualquer pedido; o cabeçalho próprio e a origem não.
-        if self.headers.get("X-Painel") != "1" or self.headers.get("Origin") != ORIGEM:
+        origens = {ORIGEM} | ({f"http://127.0.0.1:{PORTA}", f"http://localhost:{PORTA}"} if DEMO else set())
+        if self.headers.get("X-Painel") != "1" or self.headers.get("Origin") not in origens:
             return self.responder(403, '{"erro":"pedido recusado"}')
         p = unquote(urlsplit(self.path).path)
         if not self.portao(p, "POST"):
@@ -1130,6 +1180,8 @@ class H(BaseHTTPRequestHandler):
             tam = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             tam = -1
+        if DEMO:
+            return self.responder(*self.demo_post(p, tam))
         if p.endswith("/api/entrar") or p.endswith("/api/conta"):
             if not 0 < tam <= 20_000:
                 return self.responder(400, '{"erro":"pedido inválido"}')
@@ -1208,7 +1260,7 @@ class H(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    if "--json" not in sys.argv:
+    if "--json" not in sys.argv and not DEMO:  # o modo demo não lê limites nem manda aviso
         vigia.iniciar(sys.modules[__name__], limites_on=os.environ.get("PAINEL_LIMITES", "1") != "0")
         if os.environ.get("PAINEL_AVISOS", "1") != "0":
             avisos.iniciar(sys.modules[__name__])
