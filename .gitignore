@@ -1,0 +1,10 @@
+# tudo que é seu e não vai para o repositório
+config.json
+perfil.json
+rodar.sh
+run/
+anexos/
+*.pem
+*.log
+__pycache__/
+ferramentas/

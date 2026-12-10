@@ -1,0 +1,73 @@
+<!doctype html><html lang=pt-BR><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name=theme-color content="#0F0D13"><meta name=robots content="noindex,nofollow">
+<title>Painel das IAs · entrar</title>
+<link rel=manifest href="manifest.webmanifest" crossorigin=use-credentials><link rel=icon href="app/icone.svg" type="image/svg+xml">
+<link rel=apple-touch-icon href="apple-touch-icon.png"><meta name=apple-mobile-web-app-capable content=yes>
+<meta name=apple-mobile-web-app-title content="IAs">
+<style>
+:root{--bg:#0F0D13;--sup:#151219;--sup2:#1E1A26;--linha:#2A2633;--txt:#ECE8F2;--sub:#A39DB0;--fraco:#6F6980;
+--acento:#B8ADDE;--selo:#D2412A;--erro:#E5737A;--ok:#86C9A4}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+html,body{min-height:100%;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{display:grid;place-items:center;min-height:100dvh;padding:24px}
+main{width:100%;max-width:340px;text-align:center}
+img{width:88px;height:88px;border-radius:22px;display:block;margin:0 auto 18px}
+h1{font-size:21px;font-weight:650;letter-spacing:-.01em}
+p.sub{color:var(--sub);margin:4px 0 26px}
+button,.bt{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font:inherit;font-weight:600;
+padding:13px 16px;border-radius:14px;border:0;cursor:pointer;text-decoration:none}
+.pri{background:var(--acento);color:#15111C}
+.sec{background:var(--sup2);color:var(--txt);border:1px solid var(--linha);margin-top:10px}
+button:disabled{opacity:.5;cursor:default}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+form{display:none;margin-top:10px;gap:10px;flex-direction:column}
+form.on{display:flex}
+input{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--linha);background:var(--sup);color:var(--txt)}
+input:focus{outline:2px solid var(--acento);outline-offset:1px}
+#msg{min-height:22px;margin-top:16px;color:var(--sub);font-size:14px}
+#msg.erro{color:var(--erro)}
+.selo{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--selo);margin-right:6px;vertical-align:1px}
+small{display:block;margin-top:26px;color:var(--fraco);font-size:12.5px}
+</style></head><body><main>
+<img src="app/icone-192.png" alt="">
+<h1>Painel das IAs</h1>
+<p class=sub><span class=selo></span>Entre para continuar</p>
+<button class=pri id=pk hidden><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"/></svg>Entrar com passkey</button>
+<a class="bt sec" id=ponte href="entrar/senha" hidden>Entrar com a senha do site</a>
+<button class=sec id=abreSenha hidden>Entrar com a senha do painel</button>
+<form id=fs><input type=password id=senha autocomplete=current-password placeholder="Senha do painel" required maxlength=200>
+<button class=pri>Entrar</button></form>
+<div id=msg role=status></div>
+<small>A passkey fica no seu aparelho (digital, rosto ou PIN). Cadastre a primeira depois de entrar, em Segurança.</small>
+</main><script>
+"use strict";
+const $=s=>document.querySelector(s),msg=(t,e)=>{$("#msg").textContent=t||"";$("#msg").className=e?"erro":""};
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const d64u=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
+function aparelho(){const u=navigator.userAgent;const so=/iPhone|iPad/.test(u)?"iPhone/iPad":/Android/.test(u)?"Android":/Windows/.test(u)?"Windows":/Mac/.test(u)?"Mac":/Linux/.test(u)?"Linux":"aparelho";
+ const nav=/Edg\//.test(u)?"Edge":/Firefox\//.test(u)?"Firefox":/Chrome\//.test(u)?"Chrome":/Safari\//.test(u)?"Safari":"navegador";return (so+" "+(nav==="navegador"?"":nav)).trim()}
+$("#ponte").href="entrar/senha?a="+encodeURIComponent(aparelho());
+async function post(corpo){const r=await fetch("api/entrar",{method:"POST",headers:{"X-Painel":"1","Content-Type":"application/json"},body:JSON.stringify(corpo)});
+ let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.erro||("erro "+r.status));return j}
+async function opcoes(){const r=await fetch("api/entrar/opcoes",{cache:"no-store"});if(!r.ok)throw new Error("painel fora do ar");return r.json()}
+async function iniciar(){
+ let o;try{o=await opcoes()}catch(e){return msg("Não consegui falar com o painel. Tente de novo.",1)}
+ if(window.PublicKeyCredential)$("#pk").hidden=false;
+ $("#ponte").hidden=!o.ponte;$("#abreSenha").hidden=!o.senha;
+ if(!window.PublicKeyCredential&&!o.ponte&&!o.senha)msg("Este navegador não tem passkey.",1)}
+$("#pk").onclick=async()=>{
+ const bt=$("#pk");bt.disabled=true;msg("Esperando a passkey…");
+ try{const o=(await opcoes()).publicKey;o.challenge=d64u(o.challenge);
+  const c=await navigator.credentials.get({publicKey:o});
+  await post({op:"passkey",id:b64u(c.rawId),clientDataJSON:b64u(c.response.clientDataJSON),
+   authenticatorData:b64u(c.response.authenticatorData),signature:b64u(c.response.signature),aparelho:aparelho()});
+  msg("Pronto.");location.replace("./")}
+ catch(e){msg(e.name==="NotAllowedError"?"Cancelado ou sem passkey para este site.":e.message,1)}
+ finally{bt.disabled=false}};
+$("#abreSenha").onclick=()=>{$("#fs").classList.add("on");$("#abreSenha").hidden=true;$("#senha").focus()};
+$("#fs").onsubmit=async ev=>{ev.preventDefault();msg("Conferindo…");
+ try{await post({op:"senha",senha:$("#senha").value,aparelho:aparelho()});location.replace("./")}
+ catch(e){msg(e.message,1);$("#senha").select()}};
+iniciar();
+</script></body></html>

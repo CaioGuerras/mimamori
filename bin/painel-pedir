@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Pede algo a outra IA pela sessão GÊMEA da frente (via Painel), nunca pela sua conversa principal.
+
+Uso: painel-pedir <id da conta> "<frente>" "texto" [--handoff arquivo] [--de nome]
+
+- <id da conta> é o "id" de contas[] no config.json.
+- A gêmea se chama gemea-<frente>-<id>. Se não existe, o Painel abre uma (mesma conta da IA pedida).
+- Se existe, o texto entra nela como "[de <quem>] texto" (o Painel mostra como bolha de outra IA).
+- --de: quem pede (padrão: o nome da sessão tmux atual).
+- Socket: $PAINEL_SOCK ou run/painel.sock ao lado deste programa.
+"""
+import argparse, http.client, json, os, socket, subprocess, sys
+
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, BASE)
+import conf  # noqa: E402
+
+
+class Unix(http.client.HTTPConnection):
+    def __init__(self, caminho):
+        super().__init__("localhost", timeout=60)
+        self.caminho = caminho
+
+    def connect(self):
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(60)
+        self.sock.connect(self.caminho)
+
+
+def main():
+    a = argparse.ArgumentParser(description="Pedido a outra IA pela sessão gêmea (Painel).")
+    a.add_argument("ia", choices=sorted(conf.GEMEA_IAS) or None)
+    a.add_argument("frente")
+    a.add_argument("texto")
+    a.add_argument("--handoff", default="")
+    a.add_argument("--de", default="")
+    o = a.parse_args()
+    de = o.de
+    if not de and os.environ.get("TMUX"):
+        de = subprocess.run(["tmux", "display-message", "-p", "#S"], capture_output=True, text=True).stdout.strip()
+    if not de:
+        sys.exit("painel-pedir: diga quem pede (--de nome); fora do tmux não dá para saber.")
+    corpo = {"acao": "gemea", "ia": o.ia, "frente": o.frente, "texto": o.texto, "de": de}
+    if o.handoff:
+        corpo["handoff"] = os.path.abspath(os.path.expanduser(o.handoff))
+    sock = os.environ.get("PAINEL_SOCK") or os.path.join(BASE, "run", "painel.sock")
+    c = Unix(sock)
+    try:
+        c.request("POST", "/api/acao", body=json.dumps(corpo).encode(),
+                  headers={"Content-Type": "application/json", "X-Painel": "1", "Origin": conf.ORIGEM})
+        r = c.getresponse()
+        txt = r.read().decode("utf-8", "replace")
+    except OSError as e:
+        sys.exit(f"painel-pedir: Painel fora do ar ({e}).")
+    try:
+        d = json.loads(txt)
+    except ValueError:
+        d = {"erro": txt[:300]}
+    if r.status >= 300 or not d.get("ok", True):
+        sys.exit(f"painel-pedir: {r.status} {d.get('erro') or d}")
+    print(f"ok: gêmea {d.get('sessao', '')} " + ("aberta com o pedido" if d.get("criada") else "recebeu o pedido"))
+
+
+if __name__ == "__main__":
+    main()

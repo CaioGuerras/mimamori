@@ -1,0 +1,36 @@
+{
+  "nome": {"mordomo": "Mordomo", "doce": "Doce"},
+  "falas": {
+    "mordomo": {
+      "trab": ["Em andamento. Já volto.", "Lendo os arquivos com calma.", "Um passo de cada vez."],
+      "pede": ["Preciso de uma decisão sua.", "Posso seguir? Falta o seu sim."],
+      "parada": ["Tudo arrumado por aqui.", "Pronto para a próxima."],
+      "toque": ["Às ordens.", "Café? Não sei fazer. Código, sim."]
+    },
+    "doce": {
+      "trab": ["Fazendo com carinho!", "Quase lá, prometo."],
+      "pede": ["Ei, olha aqui um minutinho?", "Travei. Me ajuda?"],
+      "parada": ["Terminei! Quer ver?", "Descansando um pouquinho."],
+      "toque": ["Oi! :)", "Cosquinha não!"],
+      "fera": ["Faz dez minutos que eu chamo!", "Meu limite tá acabando, hein!"]
+    },
+    "codex": {
+      "trab": ["Compilando ideias."], "pede": ["Preciso de permissão."],
+      "parada": ["Tarefa entregue."], "toque": ["Diff na mão."]
+    },
+    "gemini": {
+      "trab": ["Pensamos juntos."], "pede": ["Uma dúvida, a dois."],
+      "parada": ["Parecer pronto."], "toque": ["Somos dois!"]
+    }
+  },
+  "cenas": [
+    [["mordomo", "Silêncio na casa. Ninguém trabalhando."], ["doce", "Então é hora do lanche!"]],
+    [["doce", "Abre uma conversa ali do lado."], ["mordomo", "Ou toque num de nós para ouvir uma frase."]]
+  ],
+  "equipe": [
+    ["mordomo", "Mordomo", "conta Principal", "Cuida das tarefas longas e organiza a casa.", ""],
+    ["doce", "Doce", "conta Trabalho", "Rápida e animada. Fica brava se você some por muito tempo.", "Trabalha junto com o Mordomo."],
+    ["codex", "Codex", "revisor", "Revisa o código e aponta furos.", ""],
+    ["gemini", "Gemini", "segunda opinião", "Dois gêmeos que respondem juntos.", ""]
+  ]
+}

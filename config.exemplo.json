@@ -1,0 +1,15 @@
+{
+  "origem": "https://painel.exemplo.com",
+  "fuso": "America/Sao_Paulo",
+  "claude": "claude",
+  "manual": "",
+  "skills": "~/.claude/skills",
+  "contas": [
+    {"pasta": ".claude", "nome": "Principal", "id": "principal", "mascote": "mordomo", "bicho": "Mordomo"},
+    {"pasta": ".claude-trabalho", "nome": "Trabalho", "id": "trabalho", "mascote": "doce", "bicho": "Doce"}
+  ],
+  "apelidos": {
+    "estudos": "Estudos",
+    "site": "Site novo"
+  }
+}

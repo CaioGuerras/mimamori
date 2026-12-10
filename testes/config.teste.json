@@ -1,0 +1,8 @@
+{
+  "origem": "https://painel.exemplo.com",
+  "contas": [
+    {"pasta": ".claude", "nome": "Principal", "id": "principal", "mascote": "mordomo", "bicho": "Mordomo"},
+    {"pasta": ".claude-trabalho", "nome": "Trabalho", "id": "trabalho", "mascote": "doce", "bicho": "Doce"},
+    {"pasta": ".claude-extra", "nome": "Extra", "id": "extra", "mascote": "calmo", "gemeas": false}
+  ]
+}
