@@ -853,7 +853,7 @@ function folhaModo(){
  folha(`<h3>${IC.lua} Modo ausente</h3><p class=sub>${on?"Ligado em "+esc(s.titulo)+".":"Para quando você for dormir ou sair."}</p>
   <ul class=mc-txt><li>Quando ${esc(s.titulo)} parar, o painel pede que ela siga com o que recomendaria a você.</li>
   <li>Se ela fizer uma pergunta, escolhe sozinha a opção que recomendaria.</li>
-  <li>Pedido de licença não é aprovado sozinho: ela anota para você e segue com outra coisa.</li>
+  <li>Pedido de licença: aprova só desta vez (nunca o "não perguntar de novo"). Se mexe em apagar, parar serviço, segredo ou publicação, recusa e anota para você decidir depois.</li>
   <li>Perto do limite: espera a janela de 5 horas renovar e, na semana, baixa o effort para medium.</li>
   <li>Desliga sozinho quando ela disser que acabou, depois de 3 cutucadas sem avanço ou se a sessão fechar.</li></ul>
   <button class="op ${on?"nao":"sim"} mc-bt" data-modo="${on?0:1}"><b>${on?"Desligar o Modo ausente":"Ligar o Modo ausente"}</b></button>`)}
