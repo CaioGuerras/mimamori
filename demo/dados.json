@@ -1,0 +1,131 @@
+{
+  "_leia": "Dados do modo demonstração (PAINEL_DEMO=1). Tudo inventado. 'min' = minutos atrás; 'em_min' = daqui a quantos minutos. Contas iguais às do config.exemplo.json.",
+  "sessoes": [
+    {
+      "sessao": "loja-online", "titulo": "Loja online", "ia": "Claude", "conta": "Principal", "grupo": "app",
+      "estado": "pede você", "min": 2, "effort": "high", "contexto": "38%",
+      "pedido": "Do you want to proceed?",
+      "fala": "Achei o erro do cupom vencido. Posso rodar os testes?",
+      "dialogo": "Bash command\n\n  npm test -- carrinho --coverage\n  Roda os testes do carrinho com cobertura",
+      "opcoes": [
+        {"n": "1", "t": "Yes"},
+        {"n": "2", "t": "Yes, and don't ask again for npm test commands in /home/voce/loja-online"},
+        {"n": "3", "t": "No, and tell Claude what to do differently (esc)"}
+      ],
+      "tela": "● Agora quero rodar a suíte do carrinho para confirmar.\n\n╭──────────────────────────────────────────────╮\n│ Bash command                                 │\n│                                              │\n│   npm test -- carrinho --coverage            │\n│   Roda os testes do carrinho com cobertura   │\n│                                              │\n│ Do you want to proceed?                      │\n│ ❯ 1. Yes                                     │\n│   2. Yes, and don't ask again for npm test   │\n│   3. No, and tell Claude what to do (esc)    │\n╰──────────────────────────────────────────────╯",
+      "conversa": [
+        {"tipo": "voce", "min": 11, "texto": "O cupom vencido ainda está dando desconto no carrinho. Pode ver o que está acontecendo?"},
+        {"tipo": "passos", "min": 10, "lista": [
+          {"n": "Buscou", "d": "cupom_valido"}, {"n": "Leu", "d": "carrinho.py"},
+          {"n": "Leu", "d": "test_carrinho.py"}, {"n": "Editou", "d": "carrinho.py"}, {"n": "Editou", "d": "test_carrinho.py"}]},
+        {"tipo": "ia", "min": 3, "texto": "Achei a causa. A validade do cupom era comparada com a **hora local**, mas o banco grava em **UTC**. Durante 3 horas, um cupom vencido ainda passava.\n\n**O que mudei**\n- `carrinho.py`: a comparação agora usa UTC dos dois lados.\n- `test_carrinho.py`: um teste novo com cupom que vence à meia-noite.\n\nAgora quero rodar a suíte do carrinho para confirmar."}
+      ],
+      "resposta_aprovar": [
+        {"tipo": "passos", "lista": [{"n": "Comando", "d": "Roda os testes do carrinho com cobertura"}]},
+        {"tipo": "ia", "texto": "Pronto: **42 testes passaram**, nenhum falhou. A cobertura do carrinho subiu de 81% para 88%.\n\nQuer que eu abra o pull request?"}
+      ],
+      "fala_depois": "Pronto: 42 testes passaram. Quer que eu abra o pull request?"
+    },
+    {
+      "sessao": "api-pagamentos", "titulo": "Api pagamentos", "ia": "Claude", "conta": "Trabalho", "grupo": "servidor",
+      "estado": "trabalhando", "min": 1, "effort": "xhigh", "contexto": "61%", "ausente": true,
+      "fala": "Escrevendo os testes do reembolso parcial",
+      "tela": "● Modelo e rota prontos. Agora os testes.\n\n● Write(testes/test_reembolso.py)\n  ⎿  Wrote 86 lines\n\n✻ Escrevendo os testes… (esc to interrupt)",
+      "conversa": [
+        {"tipo": "voce", "min": 52, "texto": "Termina o reembolso parcial com os testes. Vou sair agora; deixei o Modo ausente ligado."},
+        {"tipo": "ia", "min": 50, "texto": "Combinado. O plano:\n1. modelo do reembolso;\n2. rota `POST /reembolsos`;\n3. testes com a sandbox do provedor de pagamento."},
+        {"tipo": "passos", "min": 44, "lista": [
+          {"n": "Leu", "d": "pagamentos/modelos.py"}, {"n": "Editou", "d": "pagamentos/modelos.py"},
+          {"n": "Escreveu", "d": "pagamentos/reembolso.py"}, {"n": "Editou", "d": "pagamentos/rotas.py"}]},
+        {"tipo": "outra", "min": 30, "de": "loja-online", "texto": "O carrinho vai chamar POST /reembolsos com o valor em centavos. Pode confirmar o formato?"},
+        {"tipo": "ia", "min": 28, "texto": "Confirmado: `valor` em centavos (inteiro) e `motivo` opcional. Mandei a resposta para a loja-online."},
+        {"tipo": "ia", "min": 12, "texto": "Modelo e rota prontos. Agora os testes."},
+        {"tipo": "passos", "min": 1, "lista": [
+          {"n": "Escreveu", "d": "testes/test_reembolso.py"}, {"n": "Comando", "d": "Roda os testes de pagamentos"}]}
+      ]
+    },
+    {
+      "sessao": "site-portfolio", "titulo": "Site portfolio", "ia": "Claude", "conta": "Principal", "grupo": "app",
+      "estado": "parada", "min": 38, "effort": "medium", "contexto": "22%",
+      "fala": "Pronto. A página de projetos agora carrega as fotos só quando elas aparecem na tela.",
+      "tela": "● Pronto. A página de projetos agora carrega as fotos só quando elas aparecem na tela.\n\n> ",
+      "conversa": [
+        {"tipo": "voce", "min": 47, "texto": "A página de projetos está lenta no celular. Dá para melhorar?"},
+        {"tipo": "passos", "min": 45, "lista": [{"n": "Leu", "d": "projetos.html"}, {"n": "Editou", "d": "projetos.html"}, {"n": "Comando", "d": "Mede o tamanho da página"}]},
+        {"tipo": "ia", "min": 38, "texto": "Pronto. A página de projetos agora carrega as fotos só quando elas aparecem na tela.\n\nO primeiro carregamento caiu de 4,1 MB para 620 KB."}
+      ]
+    },
+    {
+      "sessao": "codex-relatorios", "titulo": "Codex relatorios", "ia": "Codex", "conta": "", "grupo": "servidor",
+      "estado": "parada", "min": 16, "effort": "", "contexto": "",
+      "fala": "O relatório de vendas de novembro está em relatorios/2026-11.csv.",
+      "tela": "• O relatório de vendas de novembro está em relatorios/2026-11.csv.\n\n› ",
+      "conversa": [
+        {"tipo": "voce", "min": 21, "texto": "Gera o relatório de vendas de novembro em CSV, uma linha por dia."},
+        {"tipo": "passos", "min": 19, "lista": [{"n": "Comando", "d": "python3 relatorios/vendas.py --mes 2026-11"}, {"n": "Editou", "d": "relatorios/2026-11.csv"}]},
+        {"tipo": "ia", "min": 16, "texto": "O relatório de vendas de novembro está em `relatorios/2026-11.csv`: 30 linhas, total de R$ 48.210,00."}
+      ]
+    },
+    {
+      "sessao": "estudos", "titulo": "Estudos", "ia": "Claude", "conta": "Trabalho", "grupo": "servidor",
+      "estado": "parada", "min": 190, "effort": "low", "contexto": "9%",
+      "fala": "Resumo do capítulo 4 pronto, com 10 perguntas de revisão.",
+      "tela": "● Resumo do capítulo 4 pronto, com 10 perguntas de revisão.\n\n> ",
+      "conversa": [
+        {"tipo": "voce", "min": 195, "texto": "Resume o capítulo 4 do livro de estatística e faz perguntas de revisão."},
+        {"tipo": "ia", "min": 190, "texto": "Resumo do capítulo 4 pronto, com 10 perguntas de revisão. Está em `estudos/cap4.md`."}
+      ]
+    },
+    {"sessao": "backup-noturno", "titulo": "Backup noturno", "ia": "outro", "conta": "", "grupo": "robos", "estado": "rodando", "min": 300,
+     "tela": "[02:00] backup começou\n[02:41] 18.204 arquivos copiados\n[02:41] backup terminou sem erro"},
+    {"sessao": "bot-avisos", "titulo": "Bot avisos", "ia": "outro", "conta": "", "grupo": "robos", "estado": "rodando", "min": 5,
+     "tela": "esperando mensagens…"}
+  ],
+  "limites": {
+    "Principal": {"sessao": {"pct": 42, "em_min": 130}, "semana": {"pct": 63, "em_min": 4300}, "lido_min": 4},
+    "Trabalho": {"sessao": {"pct": 71, "em_min": 95}, "semana": {"pct": 47, "em_min": 7100}, "lido_min": 4},
+    "Codex": {"plano": "plus", "janelas": [{"nome": "5 horas", "pct": 18, "em_min": 200}, {"nome": "Semana", "pct": 35, "em_min": 6000}], "lido_min": 4}
+  },
+  "gasto": {
+    "Principal": {"hoje_usd": 12.4, "hoje_tok": 8200000, "semana_usd": 86.1, "semana_tok": 61000000},
+    "Trabalho": {"hoje_usd": 7.85, "hoje_tok": 5100000, "semana_usd": 41.3, "semana_tok": 29500000}
+  },
+  "modo": {"api-pagamentos": {"desde_min": 50, "cutucadas": 2, "obs": ""}},
+  "historico": [
+    {"min": 50, "acao": "modo-ausente-liga", "sessao": "api-pagamentos", "ok": true},
+    {"min": 47, "acao": "enviar", "sessao": "site-portfolio", "ok": true},
+    {"min": 36, "acao": "aviso-terminou", "sessao": "site-portfolio", "ok": true},
+    {"min": 31, "acao": "modo-ausente-cutucada", "sessao": "api-pagamentos", "ok": true},
+    {"min": 21, "acao": "enviar", "sessao": "codex-relatorios", "ok": true},
+    {"min": 14, "acao": "modo-ausente-aprova", "sessao": "api-pagamentos", "ok": true},
+    {"min": 11, "acao": "enviar", "sessao": "loja-online", "ok": true},
+    {"min": 9, "acao": "modo-ausente-cutucada", "sessao": "api-pagamentos", "ok": true},
+    {"min": 2, "acao": "aviso-pede", "sessao": "loja-online", "ok": true}
+  ],
+  "skills": [
+    {"nome": "revisar-pr", "desc": "Revisa um pull request: testes, segurança e o que pode quebrar."},
+    {"nome": "publicar-loja", "desc": "Publica a loja-online depois que os testes passam."},
+    {"nome": "relatorio-vendas", "desc": "Gera o relatório de vendas do mês em CSV."}
+  ],
+  "memorias": {
+    "equipe": {"total": 14, "nAlma": 6, "nMemoria": 8,
+               "alma": ["Responder em português, com frases curtas.", "Pedir confirmação antes de publicar.", "Rodar os testes antes de dizer que terminou."],
+               "memoria": ["loja-online: publica pelo GitHub Actions às sextas.", "api-pagamentos usa a sandbox do provedor nos testes.", "O backup noturno vai para o disco externo."]},
+    "contas": {
+      "Principal": {"total": 5, "nAlma": 2, "nMemoria": 3, "alma": ["Explicar a causa antes da correção."], "memoria": ["site-portfolio é estático, sem servidor."]},
+      "Trabalho": {"total": 4, "nAlma": 1, "nMemoria": 3, "alma": ["Valores em dinheiro sempre em centavos."], "memoria": ["Reembolso parcial: pedido da equipe de suporte."]}
+    }
+  },
+  "conta": {
+    "chaves": [
+      {"id": "demo-chave-1", "nome": "Celular da Ana", "criada_min": 20160, "usada_min": 3, "alg": "ES256"},
+      {"id": "demo-chave-2", "nome": "Notebook", "criada_min": 43200, "usada_min": 2900, "alg": "ES256"}
+    ],
+    "sessoes": [
+      {"id": "demo-sessao-1", "aparelho": "Android · Chrome", "como": "passkey", "criada_min": 1440, "visto_min": 0, "atual": true},
+      {"id": "demo-sessao-2", "aparelho": "Linux · Firefox", "como": "passkey", "criada_min": 8000, "visto_min": 300, "atual": false}
+    ],
+    "senha_propria": true
+  },
+  "avisos": {"pede": true, "terminou": true, "modo": true, "limites": false}
+}

@@ -926,7 +926,7 @@ function irSessao(d){const o=render.ordem||[];if(!o.length)return;let i=o.indexO
  document.querySelector(`.linha[data-n="${CSS.escape(o[i])}"]`)?.scrollIntoView({block:"nearest"})}
 function focarBusca(){if(cel()&&aberta){if(history.state&&history.state.n)history.back();else fechar()}const q=$("#q");q.focus();q.select()}
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-function quando(t){if(!t)return "nunca";const m=Math.round((Date.now()/1e3-t)/60);
+function haQuanto(t){if(!t)return "nunca";const m=Math.round((Date.now()/1e3-t)/60);
  return m<2?"agora":m<60?"há "+m+" min":m<1440?"há "+Math.round(m/60)+" h":new Date(t*1e3).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}
 async function contaPost(corpo){try{const r=await fetch("api/conta",{method:"POST",headers:{"X-Painel":"1","Content-Type":"application/json"},body:JSON.stringify(corpo)});
  return {ok:r.ok,j:await r.json().catch(()=>({}))}}catch(e){return {ok:false,j:{erro:"sem conexão com o painel"}}}}
@@ -936,11 +936,11 @@ async function folhaSeg(){
  const el=$("#segCorpo");if(!el)return;
  const pode=!c.local&&!!window.PublicKeyCredential;
  el.innerHTML=`<div class=seg-h>Passkeys</div>`
-  +(c.chaves.length?c.chaves.map(k=>`<div class=seg-l><span><b>${esc(k.nome)}</b><small>criada ${quando(k.criada)} · usada ${quando(k.usada)}</small></span><button class=tira data-tirachave="${esc(k.id)}">Tirar</button></div>`).join("")
+  +(c.chaves.length?c.chaves.map(k=>`<div class=seg-l><span><b>${esc(k.nome)}</b><small>criada ${haQuanto(k.criada)} · usada ${haQuanto(k.usada)}</small></span><button class=tira data-tirachave="${esc(k.id)}">Tirar</button></div>`).join("")
    :`<p class=sub>Nenhuma ainda. Cadastre uma para entrar com a digital, o rosto ou o PIN, sem senha.</p>`)
   +(pode?`<button class="op sim mc-bt" id=segNova style="margin-top:10px"><b>Cadastrar passkey neste aparelho</b></button>`:"")
   +`<div class=seg-h>Aparelhos conectados</div>`
-  +(c.sessoes.length?c.sessoes.map(s=>`<div class=seg-l><span><b>${esc(s.aparelho)}${s.atual?"<em>este</em>":""}</b><small>${esc(s.como)} · visto ${quando(s.visto)}</small></span>${s.atual?"":`<button class=tira data-encerra="${esc(s.id)}">Desconectar</button>`}</div>`).join("")
+  +(c.sessoes.length?c.sessoes.map(s=>`<div class=seg-l><span><b>${esc(s.aparelho)}${s.atual?"<em>este</em>":""}</b><small>${esc(s.como)} · visto ${haQuanto(s.visto)}</small></span>${s.atual?"":`<button class=tira data-encerra="${esc(s.id)}">Desconectar</button>`}</div>`).join("")
    :`<p class=sub>${c.local?"Aberto pelo socket local, sem login.":"Nenhum."}</p>`)
   +(c.local?"":`<div class=av-bts><button class="op nao" id=segSair><b>Sair deste aparelho</b></button></div>`)}
 async function segNova(){

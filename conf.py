@@ -2,14 +2,16 @@
 
 Sem config.json, vale o config.exemplo.json. PAINEL_CONFIG aponta outro arquivo (os testes usam testes/config.teste.json).
 Variáveis PAINEL_* ainda vencem o arquivo.
+No modo demonstração (PAINEL_DEMO=1) o config.json e o perfil.json são ignorados: a vitrine nunca mostra dado seu.
 """
 import json, os
 
 BASE = os.path.dirname(os.path.abspath(__file__))
+DEMO = os.environ.get("PAINEL_DEMO") == "1"
 
 
 def _ler():
-    for nome in (os.environ.get("PAINEL_CONFIG"), "config.json", "config.exemplo.json"):
+    for nome in (os.environ.get("PAINEL_CONFIG"), None if DEMO else "config.json", "config.exemplo.json"):
         if not nome:
             continue
         try:
@@ -38,7 +40,7 @@ SKILLS = os.path.expanduser(C.get("skills", "~/.claude/skills"))
 
 def perfil_js():
     """Perfil da página (mascotes, nomes, falas, equipe): perfil.json, ou o de exemplo. Lido a cada pedido."""
-    for nome in ("perfil.json", "perfil.exemplo.json"):
+    for nome in ("perfil.exemplo.json",) if DEMO else ("perfil.json", "perfil.exemplo.json"):
         try:
             with open(os.path.join(BASE, nome), encoding="utf-8") as h:
                 p = json.load(h)
